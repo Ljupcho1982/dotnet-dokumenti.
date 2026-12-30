@@ -1,0 +1,31 @@
+# Дигитализација на документи (.NET, без n8n)
+# Старт:            docker compose up -d --build
+# Со локален модел: docker compose --profile ai up -d --build
+#                   docker compose exec ollama ollama pull qwen2.5:3b
+#                   и во .env: OLLAMA_URL=http://ollama:11434
+services:
+  dokumenti:
+    build: .
+    image: dokumenti:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"                        # само во локалната мрежа, не кон интернет
+    environment:
+      - TZ=Europe/Skopje
+      - Dokumenti__OcrJazici=mkd+eng       # додај +srp ако треба
+      - Dokumenti__PragTochnost=70
+      - Dokumenti__Lozinka=${LOZINKA:-}    # празно = без лозинка
+      - Dokumenti__Ollama__Url=${OLLAMA_URL:-}
+      - Dokumenti__Ollama__Model=${OLLAMA_MODEL:-qwen2.5:3b}
+    volumes:
+      - ./data:/data                       # inbox (скенер-папка), arhiva, pregled, indeks, baza
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  ollama_data:

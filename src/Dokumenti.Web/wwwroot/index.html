@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Документи</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="glava">
+  <div>
+    <h1>Документи</h1>
+    <p class="podnaslov" id="zdravje" role="status">Проверувам OCR…</p>
+  </div>
+  <nav class="izvoz" aria-label="Индекс">
+    <a class="kopce sekundarno" href="api/indeks.xlsx">Excel индекс</a>
+    <a class="kopce sekundarno" href="api/indeks.csv">CSV</a>
+  </nav>
+</header>
+
+<main>
+  <section class="priem" aria-labelledby="priem-naslov">
+    <h2 id="priem-naslov" class="skrieno">Прием на документи</h2>
+    <label class="zona" id="zona" for="fajlovi">
+      <input type="file" id="fajlovi" multiple accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff,.bmp,.webp">
+      <span class="zona-naslov"><span class="samo-gluvche">Повлечи скенови тука или <u>избери фајлови</u></span><span class="samo-dopir"><u>Избери фајлови</u></span></span>
+      <span class="zona-opis">PDF, JPG, PNG, TIFF · до 64 MB · документите остануваат на овој компјутер</span>
+    </label>
+    <div class="prikacuvanja-glava" id="prikacuvanja-glava" hidden>
+      <span id="prikacuvanja-zbir" role="status"></span>
+      <button type="button" class="kopce tivko malo" id="prikacuvanja-chisti">Исчисти</button>
+    </div>
+    <ul class="prikacuvanja" id="prikacuvanja"></ul>
+  </section>
+
+  <section aria-labelledby="arhiva-naslov">
+    <div class="red-naslov">
+      <h2 id="arhiva-naslov">Архива</h2>
+      <div class="filtri" role="tablist" aria-label="Статус" id="filtri">
+        <button role="tab" data-status="" aria-selected="true">Сите <span></span></button>
+        <button role="tab" data-status="za_proverka" aria-selected="false">За проверка <span></span></button>
+        <button role="tab" data-status="arhivirano" aria-selected="false">Архивирани <span></span></button>
+        <button role="tab" data-status="duplikat" aria-selected="false">Дупликати <span></span></button>
+      </div>
+    </div>
+    <div class="prebaruvanje">
+      <label class="skrieno" for="q">Пребарај</label>
+      <input type="search" id="q" placeholder="Пребарај во текстот, издавач, број…" autocomplete="off">
+      <label class="skrieno" for="tip">Тип</label>
+      <select id="tip"><option value="">Сите типови</option></select>
+    </div>
+    <div class="tabela-okvir">
+      <table>
+        <thead><tr><th>Датум</th><th>Тип</th><th>Број</th><th>Издавач / лице</th><th class="desno">Износ</th><th>Статус</th><th><span class="skrieno">Отвори</span></th></tr></thead>
+        <tbody id="redovi"></tbody>
+      </table>
+      <p class="prazno" id="prazno" hidden></p>
+    </div>
+    <button class="kopce sekundarno" id="ushte" hidden>Прикажи уште</button>
+  </section>
+</main>
+
+<dialog id="detali" aria-labelledby="d-naslov">
+  <form method="dialog" class="d-glava">
+    <div>
+      <h2 id="d-naslov"></h2>
+      <p class="podnaslov" id="d-podnaslov"></p>
+    </div>
+    <button class="kopce tivko" value="zatvori">Затвори</button>
+  </form>
+  <div class="d-telo">
+    <div class="d-pregled">
+      <iframe id="d-pdf" title="Преглед на документот"></iframe>
+      <a class="kopce sekundarno pdf-mobilen" id="d-pdf-link" href="#" target="_blank" rel="noopener">Прикажи го скенот (PDF)</a>
+      <div class="prazno" id="d-bezpdf" hidden>
+        <p>Ова е дупликат. PDF-от е зачуван кај оригиналот.</p>
+        <button type="button" class="kopce sekundarno" id="d-original">Отвори го оригиналот</button>
+      </div>
+    </div>
+    <form id="d-forma" class="d-forma" novalidate>
+      <p class="zabeleshka" id="d-zabeleshka" hidden></p>
+      <div class="polinja">
+        <label>Тип<select name="tip"></select></label>
+        <label>Број<input name="broj"></label>
+        <label>Датум<input name="datum" type="date"></label>
+        <label>Рок на плаќање<input name="rok_plakjanje" type="date"></label>
+        <label class="shiroko">Издавач<input name="izdavac"></label>
+        <label>ЕДБ издавач<input name="edb_izdavac"></label>
+        <label>ЕМБС<input name="embs" inputmode="numeric"></label>
+        <label class="shiroko">Партнер<input name="partner"></label>
+        <label>ЕДБ партнер<input name="edb_partner"></label>
+        <label>Лице<input name="lice"></label>
+        <label>Износ вкупно<input name="iznos_vkupno" inputmode="decimal"></label>
+        <label>ДДВ<input name="ddv" inputmode="decimal"></label>
+        <label>Валута<select name="valuta"><option value=""></option><option>MKD</option><option>EUR</option><option>USD</option></select></label>
+        <label class="shiroko">Опис<input name="opis"></label>
+      </div>
+      <p class="greshka" id="d-greshka" role="alert" hidden></p>
+      <p class="uspeh" id="d-uspeh" role="status" hidden></p>
+      <div class="d-kopcinja">
+        <button type="submit" class="kopce" id="d-odobri" value="odobri">Одобри и архивирај</button>
+        <button type="submit" class="kopce sekundarno" id="d-zacuvaj" value="zacuvaj">Зачувај</button>
+        <a class="kopce tivko" id="d-prezemi" href="#">Преземи PDF</a>
+      </div>
+      <details class="tekst">
+        <summary>OCR текст</summary>
+        <pre id="d-tekst"></pre>
+      </details>
+      <p class="sitno" id="d-meta"></p>
+    </form>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
